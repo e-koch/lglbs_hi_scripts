@@ -26,6 +26,23 @@ Long-term LGLBS storage of calibrated visibilities are on nearline at
 
 NOTE: `run_lglbs_line_staging.py` creates each line product separately (looping over multiple selections). This minimizes disc usage by cleaning up all intermediate products.
 
+### M33 (HI and OH staged as separate targets)
+
+phangs takes the velocity window (vsys, vwidth) per target only, and the M33 OH lines need a narrower one than HI:
+the 17B-162 OH SPWs are 2 MHz (~350-370 km/s), so the HI window (-180, 500 km/s) never fits inside them and leaves
+no line-free channels for the phangs contsub. The OH lines are therefore staged as target `m33oh`
+(`target_definitions.txt`: -165, 270 km/s, i.e. -300 to -30 km/s; `ms_file_key.txt`: the same MSs as `m33`, in `MeasurementSets/m33`).
+`run_lglbs_line_staging.py` stages only the OH products for `m33oh` and only the HI products for `m33`.
+
+```
+sbatch ~/lglbs_hi_scripts/fir_imaging/job_submit_lglbs_staging.sh m33 A+B+C+D      # HI -> m33_<cfg>_<hi line>.ms.tar
+sbatch ~/lglbs_hi_scripts/fir_imaging/job_submit_lglbs_staging.sh m33oh A+B+C+D    # OH -> m33oh_<cfg>_<oh line>.ms.tar
+```
+
+- -165/270 fits every 17B-162 OH SPW (all track dates, TOPO and LSRK; >=10 km/s margin) and leaves >=59 channels per SPW for the contsub fit. 17B-162 is the limiting setup; 14B-088 and 20A-346 have wider OH SPWs.
+- Keep the `m33` and `m33oh` blocks of `ms_file_key.txt` in sync.
+- The final staging pipeline runs on them as separate targets (`job1_prep_and_test.sh m33oh`). The older `m33_<cfg>_oh*.ms.tar` (HI window) are superseded by the `m33oh_*` tars.
+
 ### M31
 
 M31's LGLBS data volume exceeds the 20 TB scratch space. To mitigate this, run each config separataly,

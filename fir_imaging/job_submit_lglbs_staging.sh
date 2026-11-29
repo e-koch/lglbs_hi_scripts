@@ -11,6 +11,8 @@
 
 # For now, just pass the target name from the cmd line with sbatch.
 # Will want the ability to pass an array of target names later.
+#   sbatch job_submit_lglbs_staging.sh m33 A+B+C+D      # M33 HI products
+#   sbatch job_submit_lglbs_staging.sh m33oh A+B+C+D    # M33 OH products (own velocity window)
 export target_name=$1
 export config_name=$2
 
@@ -52,22 +54,34 @@ export casa_script="/home/ekoch/lglbs_hi_scripts/fir_imaging/run_lglbs_line_stag
 # Set variable to current working directory
 curr_dir=$(pwd)
 
-cd $data_path
+# Folder in MeasurementSets/ holding the target's MSs. Targets that reuse another target's MSs
+# (same paths in ms_file_key.txt) map to that folder: m33oh = the M33 OH lines with their own
+# velocity window (see target_definitions.txt), staged from the m33 MSs.
+case "$target_name" in
+    m33oh) data_dir=m33 ;;
+    *)     data_dir=$target_name ;;
+esac
 
-if [ ! -d "$target_name" ]; then
-    echo "No folder $target_name. Restore from project/nearline first with globus"
+cd "$data_path" || exit 1
+
+if [ ! -d "$data_dir" ]; then
+    echo "No folder $data_path$data_dir. Restore from project/nearline first with globus" >&2
+    exit 1
 fi
 
-cd $target_name
-# Loop through all tar files, untar them, and delete them.
+cd "$data_dir" || exit 1
+# Loop through all tar files, untar them, and delete them (only once the untar succeeded).
+# The lock keeps two jobs on the same folder (e.g. m33 and m33oh) from untarring the same file.
+shopt -s nullglob
+(
+    flock 9
+    for filename in *.tar; do
+        echo "Untarring $filename"
+        tar -xf "$filename" && rm "$filename"
+    done
+) 9>.untar.lock
 
-for filename in *.tar; do
-    echo "Untarring $filename"
-    tar -xf $filename
-    rm $filename
-done
-
-cd $curr_dir
+cd "$curr_dir" || exit 1
 
 # Step 2: Run CASA to do staging.
 # xvfb-run -a $casa_executable --rcdir ~/.casa --nologger --nogui --log2term -c $casa_script $target_name $config_name

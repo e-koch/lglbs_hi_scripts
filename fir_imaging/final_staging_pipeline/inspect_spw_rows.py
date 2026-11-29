@@ -148,7 +148,7 @@ def line_bands(path, spw_info):
     """{spw: (line name, MHz)}: the line whose band is used for the line-band columns."""
     if line_override:
         return {s: ("INSPECT_LINE_MHZ", float(line_override)) for s in spw_info}
-    m = re.match(r"m33_.*_(oh\d+)(_nocontsub)?\.ms\.tar$", os.path.basename(path))
+    m = re.match(r"m33(?:oh)?_.*_(oh\d+)(_nocontsub)?\.ms\.tar$", os.path.basename(path))
     if m and m.group(1) in M33_LINE_MHZ:
         return {s: (m.group(1), M33_LINE_MHZ[m.group(1)]) for s in spw_info}
     out = {}

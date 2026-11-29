@@ -52,6 +52,11 @@ m31_3		00h43m33.02s  +41d28m14.9s	-296	700
 m31_4		00h46m07.25s  +42d07m57.7s	-296	700
 
 m33		01h33m50.89s  +30d39m36.8s	-180	500
+# M33 OH lines: own target with a narrower window (-300 to -30 km/s). The 17B-162 OH SPWs are 2 MHz
+# (~350-370 km/s), narrower than the HI window: with -180/500 the window never fits inside them and
+# leaves no line-free channels for the contsub. -165/270 fits every 17B-162 OH SPW in TOPO and LSRK
+# (all track dates) and leaves 59-72 channels per SPW for the contsub fit. Same MSs as m33 (ms_file_key).
+m33oh		01h33m50.89s  +30d39m36.8s	-165	270
 
 ngc6822		19h44m57.74s  -14d48m12.4s	-44	210
 

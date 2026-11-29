@@ -69,7 +69,7 @@ def tar_path(name):
 def line_mhz(path):
     if line_override:
         return float(line_override)
-    m = re.match(r"m33_.*_(oh\d+)(_nocontsub)?\.ms\.tar$", os.path.basename(path))
+    m = re.match(r"m33(?:oh)?_.*_(oh\d+)(_nocontsub)?\.ms\.tar$", os.path.basename(path))
     return M33_LINE_MHZ.get(m.group(1)) if m else None
 
 

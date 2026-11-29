@@ -77,12 +77,22 @@ this_uvh.set_interf_configs(only=all_configs)
 # all_line_products = ['hi21cm', 'hi21cm_0p8kms', 'hilores', 'himidres',
 #                      'oh1612', 'oh1720', 'oh1665', 'oh1667']
 
-all_line_products = []
-all_line_products += ['oh1612', 'oh1720', 'oh1665', 'oh1667']
-all_line_products += ['himidres']
-all_line_products += ['hilores']
-all_line_products += ['hi21cm_0p8kms']
-all_line_products += ['hi21cm']
+oh_line_products = ['oh1612', 'oh1720', 'oh1665', 'oh1667']
+hi_line_products = ['himidres', 'hilores', 'hi21cm_0p8kms', 'hi21cm']
+
+# Targets whose OH lines need a different velocity window than HI (phangs takes vsys/vwidth per
+# target only): the OH products are staged under a separate target (own row in target_definitions.txt,
+# same MSs in ms_file_key.txt) and the main target stages HI only. OH target -> HI target.
+# M33: the 17B-162 OH SPWs are only 2 MHz wide, see m33oh in target_definitions.txt.
+oh_only_targets = {'m33oh': 'm33'}
+
+if this_targ in oh_only_targets:
+    all_line_products = list(oh_line_products)
+elif this_targ in oh_only_targets.values():
+    all_line_products = list(hi_line_products)
+else:
+    all_line_products = oh_line_products + hi_line_products
+print(f"Target {this_targ}: staging {all_line_products}")
 
 # this_uvh.set_line_products(only=all_line_products)
 
